@@ -9,6 +9,9 @@
   function zl(s) { return esc(s).replace(/([^\s])ז&quot;ל/g, '$1 ז&quot;ל').split('ז&quot;ל').join('<span class="dec">ז״ל</span>'); }
   function norm(s) { return s.replace(/["״׳']/g, '').replace(/\s+/g, ' ').trim(); }
   var DEAD = /ז"ל/;
+  // תיקוני מגדר ידניים (עד שהאקסל יתוקן): מפתח = שם|שנה
+  var GENDER_FIX = { 'שוהם|2016': 'F' };
+  function kg(k) { return GENDER_FIX[k.name + '|' + k.year] || k.gender; }
 
   var nGrand = 0, nGreat = 0;
   TREE.forEach(function (b) { nGrand += b.grands.length; b.grands.forEach(function (g) { nGreat += g.kids.length; }); });
@@ -69,7 +72,7 @@
       if (g.spouse) gb.push(pbox(g.spouse, '', { sp: 1, title: spLabel(g.spouseGender) + ' של ' + g.name + (g.wedText ? ' · נישאו ' + g.wedText : ''), gender: g.spouseGender }));
       var kl = g.kids.map(function (k) {
         var nm = k.ph ? 'ילד/ה ' + k.ph : (k.unknown ? 'ללא שם' : k.name);
-        var b2 = pbox(nm, k.year ? String(k.year) : '', { x: (k.ph || k.unknown), dead: k.dead, extra: k.mother ? 'האם: ' + k.mother : '', gender: k.gender });
+        var b2 = pbox(nm, k.year ? String(k.year) : '', { x: (k.ph || k.unknown), dead: k.dead, extra: k.mother ? 'האם: ' + k.mother : '', gender: kg(k) });
         return item(node(3, [b2]), [], 0, true);
       });
       return item(node(2, gb), kl, g.kids.length, false);
@@ -247,7 +250,7 @@
           var label;
           if (c.ph) label = '<span class="x">ילד/ה ' + c.ph + ' טרם נרשם</span>';
           else if (c.unknown) label = '<span class="x">ילד/ה ללא שם בגיליון</span>';
-          else { var kc = (c.dead ? 'dead' : '') + (c.gender === 'M' ? ' male' : (c.gender === 'F' ? ' female' : '')); label = '<span class="' + kc.trim() + '">' + zl(c.name) + '</span>'; }
+          else { var kg2 = kg(c); var kc = (c.dead ? 'dead' : '') + (kg2 === 'M' ? ' male' : (kg2 === 'F' ? ' female' : '')); label = '<span class="' + kc.trim() + '">' + zl(c.name) + '</span>'; }
           return '<li>' + label + (c.year ? ' <span class="y">' + c.year + '</span>' : '') + (c.mother ? ' <span class="m">· האם ' + esc(c.mother) + '</span>' : '') + '</li>';
         }).join('') + '</ul>' : '';
         return '<li class="gc">' + personLine(g) + k + '</li>';
