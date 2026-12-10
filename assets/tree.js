@@ -64,6 +64,14 @@
   }
   var rootBoxes = births.slice(0, 2).map(founder);
 
+  /* photos (inside the encrypted data, optional) */
+  var PH = F.photos || {}; PH.couple = PH.couple || {}; PH.fam = PH.fam || {};
+  function photoBox(src, alt, cls) {
+    var d = document.createElement('div'); d.className = cls;
+    var im = document.createElement('img'); im.src = src; im.alt = alt; im.loading = 'lazy'; d.appendChild(im);
+    return d;
+  }
+
   var branchLis = [];
   var kidsOfRoot = TREE.map(function (b, bi) {
     var cnt = b.grands.length + b.grands.reduce(function (s, g) { return s + g.kids.length; }, 0);
@@ -75,16 +83,25 @@
         var b2 = pbox(nm, k.year ? String(k.year) : '', { x: (k.ph || k.unknown), dead: k.dead, extra: k.mother ? 'האם: ' + k.mother : '', gender: kg(k) });
         return item(node(3, [b2]), [], 0, true);
       });
-      return item(node(2, gb), kl, g.kids.length, false);
+      var li2 = item(node(2, gb), kl, g.kids.length, false);
+      var fp = PH.fam[b.child.replace(/\s*ז"ל\s*$/, '') + '|' + g.name];
+      if (fp) { li2.insertBefore(photoBox(fp, g.name, 'cpl-photo fam'), li2.firstChild); li2.classList.add('hasph2'); }
+      return li2;
     });
     var cFull = b.child + (b.familyName ? ' ' + b.familyName : '');
     var cb = [pbox(cFull, years(b.born, b.died), { title: cFull + (b.born ? ' (' + years(b.born, b.died) + ')' : '') + (b.spouse ? ' · ' + spLabel(b.spouseGender) + ': ' + b.spouse : '') + (b.wedText ? ' · נישאו ' + b.wedText : ''), dead: b.childDead, gender: b.childGender })];
     if (b.spouse) { var sFull = b.spouse + (b.spouseFamily ? ' ' + b.spouseFamily : ''); cb.push(pbox(sFull, '', { sp: 1, dead: b.spouseDead, title: spLabel(b.spouseGender) + ' של ' + b.child, gender: b.spouseGender })); }
     var li = item(node(1, cb), gl, cnt, false);
+    var cp = PH.couple[b.child.replace(/\s*ז"ל\s*$/, '')];
+    if (cp) { li.insertBefore(photoBox(cp, cFull, 'cpl-photo'), li.firstChild); li.classList.add('hasph'); }
     branchLis.push(li);
     return li;
   });
   var rootLi = item(node(0, rootBoxes), kidsOfRoot, TREE.length, true);
+
+  if (Object.keys(PH.couple).length) rootLi.querySelector(':scope > ul').classList.add('hasph');
+  rootLi.querySelectorAll('ul').forEach(function (u) { if (u.querySelector(':scope > li.hasph2')) u.classList.add('hasph2'); });
+  if (PH.root) { var rp = photoBox(PH.root, 'אברהם וסלמה', 'root-photo'); rootLi.insertBefore(rp, rootLi.firstChild); }
 
   /* ── grandparent generation (tree view only, hardcoded) ── */
   var GP_FAM = [

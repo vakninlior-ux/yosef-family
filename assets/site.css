@@ -452,3 +452,17 @@ details.br[open] summary::before { content: "▾"; }
 .story-bio h3 { font-family: var(--serif); font-size: 20px; font-weight: 700; color: var(--indigo); margin: 28px 0 10px; }
 .story-bio h3:first-child { margin-top: 0; }
 @media (max-width: 600px) { .testimony-body { padding: 20px 18px 28px; } .story-letter p { font-size: 16px; } .story-bio p { font-size: 18px; } }
+
+/* תמונות זוגות ונכדים בעץ (נטענות מתוך הנתונים המוצפנים) */
+.tr { --ph: 240px; --ph2: 170px; }
+.tr ul.hasph { padding-top: calc(26px + var(--ph)); }
+.tr ul.hasph::before { height: calc(26px + var(--ph)); }
+.tr ul.hasph2 { padding-top: calc(26px + var(--ph2)); }
+.tr ul.hasph2::before { height: calc(26px + var(--ph2)); }
+.tr li.hasph2 { min-width: 218px; }
+.cpl-photo { position: absolute; left: 50%; top: -6px; transform: translate(-50%, -100%); width: 170px; border: 2.5px solid var(--c-birth); border-radius: 10px; overflow: hidden; background: var(--box); line-height: 0; }
+.cpl-photo img { width: 100%; height: auto; display: block; }
+.cpl-photo.fam { width: 200px; aspect-ratio: 4 / 3; border-color: var(--c-grand); }
+.cpl-photo.fam img { height: 100%; object-fit: cover; }
+.root-photo { width: 190px; margin: 0 0 8px; border: 2.5px solid var(--c-milestone); border-radius: 10px; overflow: hidden; background: var(--box); line-height: 0; }
+.root-photo img { width: 100%; height: auto; display: block; }
