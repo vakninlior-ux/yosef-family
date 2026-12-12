@@ -60,7 +60,6 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var v = variants(pw.value), remember = g.querySelector('#grem').checked;
-      if (/[\u0590-\u05FF]/.test(v.clean)) { err.textContent = 'נראה שהמקלדת בעברית. עברו לאנגלית ונסו שוב.'; return; }
       err.textContent = 'בודק…';
       var k = 0;
       (function attempt() {
